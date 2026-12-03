@@ -1,3 +1,4 @@
+import { z } from 'zod';
 import { prisma } from '../common/db.js';
 import type { TrackerUpdateInput } from './tracker.helpers.js';
 
@@ -27,6 +28,13 @@ export async function listTrackerRows(month: string, selfId?: string): Promise<T
 
 export async function updateTrackerItem(eventId: string, assignmentId: string, input: TrackerUpdateInput, selfId?: string) {
   const where = { id: assignmentId, eventId, ...(selfId ? { talentId: selfId } : {}) };
+  const assignment = await prisma.deliverable.findFirst({ where, include: { event: { select: { startDate: true, endDate: true } } } });
+  if (!assignment) return null;
+  for (const field of ['submissionDate', 'publishingDate'] as const) {
+    z.string().refine(value => !value || value >= assignment.event.startDate && value <= assignment.event.endDate, {
+      message: `${field === 'submissionDate' ? 'Submission' : 'Publishing'} date must be between the start and end dates`,
+    }).parse(input[field] ?? '');
+  }
   const result = await prisma.deliverable.updateMany({ where, data: input });
   return result.count ? prisma.deliverable.findUnique({ where: { id: assignmentId } }) : null;
 }

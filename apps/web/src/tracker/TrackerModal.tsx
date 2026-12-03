@@ -11,11 +11,13 @@ type Props = {
   busy: boolean;
   error: string;
   onClose: () => void;
-  onSave: (value: { status: 'Pending' | 'Done'; links: string[] }) => void;
+  onSave: (value: { status: 'Pending' | 'Done'; links: string[]; submissionDate: string; publishingDate: string }) => void;
 };
 
 export function TrackerModal({ row, deliverableLabel, mode, busy, error, onClose, onSave }: Props) {
   const [status, setStatus] = useState<'Pending' | 'Done'>(row.status);
+  const [submissionDate, setSubmissionDate] = useState(row.submissionDate);
+  const [publishingDate, setPublishingDate] = useState(row.publishingDate);
   const [linksText, setLinksText] = useState(row.links.join(', '));
   const [localError, setLocalError] = useState('');
   const editing = mode === 'edit';
@@ -30,7 +32,7 @@ export function TrackerModal({ row, deliverableLabel, mode, busy, error, onClose
       }
       if (links.length > 20) throw new Error('Use 20 links or fewer');
       setLocalError('');
-      onSave({ status, links });
+      onSave({ status, links, submissionDate, publishingDate });
     } catch (cause) {
       setLocalError((cause as Error).message === 'Invalid URL' ? 'Enter complete links, including https://' : (cause as Error).message);
     }
@@ -42,8 +44,8 @@ export function TrackerModal({ row, deliverableLabel, mode, busy, error, onClose
       <div className="tracker-modal-field"><span>Description</span><p>{row.description}</p></div>
       <div className="tracker-modal-field"><span>Talent</span><strong>{row.talent}</strong></div>
       <div className="tracker-modal-field"><span>Deliverable</span><span className="category-chip">{deliverableLabel}</span></div>
-      <div className="tracker-modal-field"><span>Submission date</span><strong>{row.submissionDate || '—'}</strong></div>
-      <div className="tracker-modal-field"><span>Publishing date</span><strong>{row.publishingDate || '—'}</strong></div>
+      <div className="tracker-modal-field"><span>Submission date</span>{editing ? <input type="date" aria-label="Submission date" min={row.startDate} max={row.endDate} value={submissionDate} onChange={event => setSubmissionDate(event.target.value)} /> : <strong>{row.submissionDate || '—'}</strong>}</div>
+      <div className="tracker-modal-field"><span>Publishing date</span>{editing ? <input type="date" aria-label="Publishing date" min={row.startDate} max={row.endDate} value={publishingDate} onChange={event => setPublishingDate(event.target.value)} /> : <strong>{row.publishingDate || '—'}</strong>}</div>
       <div className="tracker-modal-field"><span>Status</span>{editing
         ? <SelectDropdown label="Status" value={status} options={[{ value: 'Pending', label: 'Pending' }, { value: 'Done', label: 'Done' }]} placeholder="Select status" onChange={value => setStatus(value as 'Pending' | 'Done')} />
         : <span className={`tracker-status ${row.status.toLowerCase()}`}>{row.status}</span>}</div>

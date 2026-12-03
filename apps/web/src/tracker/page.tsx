@@ -57,7 +57,7 @@ export function TrackerPage({ can }: { can: (permission: string) => boolean }) {
   function open(row: TrackerRow, nextMode: 'view' | 'edit') {
     setSelected(row); setMode(nextMode); setError('');
   }
-  async function save(value: { status: 'Pending' | 'Done'; links: string[] }) {
+  async function save(value: { status: 'Pending' | 'Done'; links: string[]; submissionDate: string; publishingDate: string }) {
     if (!selected) return;
     setBusy(true); setError('');
     try {
