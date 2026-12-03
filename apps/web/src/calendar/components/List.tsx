@@ -3,7 +3,7 @@ import type { Event } from '../../types';
 type Props = { events: Event[]; onSelect: (event: Event) => void };
 
 export function List({ events, onSelect }: Props) {
-  const sorted = [...events].sort((a, b) => b.startDate.localeCompare(a.startDate) || b.endDate.localeCompare(a.endDate) || a.title.localeCompare(b.title));
+  const sorted = [...events].sort((a, b) => a.startDate.localeCompare(b.startDate) || a.endDate.localeCompare(b.endDate) || a.title.localeCompare(b.title));
   return <div className="event-list-scroll panel">
     <table className="data-table">
       <thead><tr><th>Title</th><th>Description</th><th>Start date</th><th>End date</th><th>Assigned talents</th></tr></thead>
