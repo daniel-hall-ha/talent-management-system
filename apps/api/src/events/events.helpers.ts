@@ -1,3 +1,4 @@
+import { addDays } from '../common/dates.js';
 import { z } from 'zod';
 import { prisma } from '../common/db.js';
 import { assignmentInput } from './assignment.helpers.js';
@@ -14,7 +15,7 @@ export const eventInput = z.object({
   cdKeys: z.object({ giveaway: z.array(z.string().trim().min(1)).default([]), talents: z.record(z.string(), z.array(z.string().trim().min(1))) }).optional(),
 }).refine(value => value.startDate <= value.endDate, { message: 'End date must be on or after start date' })
   .refine(value => Object.values(value.talentAssignments).flat().every(item => !item.submissionDate || item.submissionDate >= value.startDate && item.submissionDate <= value.endDate), { message: 'Submission dates must be between the start and end dates' })
-  .refine(value => Object.values(value.talentAssignments).flat().every(item => !item.publishingDate || item.publishingDate >= value.startDate && item.publishingDate <= value.endDate), { message: 'Publishing dates must be between the start and end dates' });
+  .refine(value => Object.values(value.talentAssignments).flat().every(item => !item.publishingDate || item.publishingDate >= value.startDate && item.publishingDate <= addDays(value.endDate, 7)), { message: 'Publishing dates must be between the campaign start and seven days after its end' });
 export type EventInput = z.infer<typeof eventInput>;
 
 export async function validTalentIds(ids: string[]) {

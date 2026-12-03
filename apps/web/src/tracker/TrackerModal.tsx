@@ -1,3 +1,4 @@
+import { addDays } from '../lib/dates';
 import { useState } from 'react';
 import { Modal } from '../components/Modal';
 import { SelectDropdown } from '../calendar/components/SelectDropdown';
@@ -45,7 +46,7 @@ export function TrackerModal({ row, deliverableLabel, mode, busy, error, onClose
       <div className="tracker-modal-field"><span>Talent</span><strong>{row.talent}</strong></div>
       <div className="tracker-modal-field"><span>Deliverable</span><span className="category-chip">{deliverableLabel}</span></div>
       <div className="tracker-modal-field"><span>Submission date</span>{editing ? <input type="date" aria-label="Submission date" min={row.startDate} max={row.endDate} value={submissionDate} onChange={event => setSubmissionDate(event.target.value)} /> : <strong>{row.submissionDate || '—'}</strong>}</div>
-      <div className="tracker-modal-field"><span>Publishing date</span>{editing ? <input type="date" aria-label="Publishing date" min={row.startDate} max={row.endDate} value={publishingDate} onChange={event => setPublishingDate(event.target.value)} /> : <strong>{row.publishingDate || '—'}</strong>}</div>
+      <div className="tracker-modal-field"><span>Publishing date</span>{editing ? <input type="date" aria-label="Publishing date" min={row.startDate} max={addDays(row.endDate, 7)} value={publishingDate} onChange={event => setPublishingDate(event.target.value)} /> : <strong>{row.publishingDate || '—'}</strong>}</div>
       <div className="tracker-modal-field"><span>Status</span>{editing
         ? <SelectDropdown label="Status" value={status} options={[{ value: 'Pending', label: 'Pending' }, { value: 'Done', label: 'Done' }]} placeholder="Select status" onChange={value => setStatus(value as 'Pending' | 'Done')} />
         : <span className={`tracker-status ${row.status.toLowerCase()}`}>{row.status}</span>}</div>

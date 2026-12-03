@@ -1,3 +1,4 @@
+import { addDays } from '../common/dates.js';
 import { z } from 'zod';
 import { prisma } from '../common/db.js';
 import type { TrackerUpdateInput } from './tracker.helpers.js';
@@ -31,8 +32,8 @@ export async function updateTrackerItem(eventId: string, assignmentId: string, i
   const assignment = await prisma.deliverable.findFirst({ where, include: { event: { select: { startDate: true, endDate: true } } } });
   if (!assignment) return null;
   for (const field of ['submissionDate', 'publishingDate'] as const) {
-    z.string().refine(value => !value || value >= assignment.event.startDate && value <= assignment.event.endDate, {
-      message: `${field === 'submissionDate' ? 'Submission' : 'Publishing'} date must be between the start and end dates`,
+    z.string().refine(value => !value || value >= assignment.event.startDate && value <= (field === 'publishingDate' ? addDays(assignment.event.endDate, 7) : assignment.event.endDate), {
+      message: field === 'publishingDate' ? 'Publishing date must be between the campaign start and seven days after its end' : 'Submission date must be between the start and end dates',
     }).parse(input[field] ?? '');
   }
   const result = await prisma.deliverable.updateMany({ where, data: input });

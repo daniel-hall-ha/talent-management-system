@@ -1,3 +1,4 @@
+import { addDays } from '../../lib/dates';
 import { Plus, X } from 'lucide-react';
 import { categoryOptions, type Talent, type TalentAssignment } from '../../types';
 import { SelectDropdown } from './SelectDropdown';
@@ -20,6 +21,7 @@ export function TalentAssignments({ talents, assignments, onChange, startDate, e
       cursor.setUTCDate(cursor.getUTCDate() + 1);
     }
   }
+  const publishingDates = dates.length ? [...dates, ...Array.from({ length: 7 }, (_, index) => addDays(endDate, index + 1))] : [];
   function update(id: string, rows: TalentAssignment[]) {
     onChange({ ...assignments, [id]: rows });
   }
@@ -53,9 +55,9 @@ export function TalentAssignments({ talents, assignments, onChange, startDate, e
             label={`Publishing date ${index + 1} for ${talent.name}`}
             value={row.publishingDate || ''}
             placeholder="Select publishing date"
-            disabled={!dates.length}
+            disabled={!publishingDates.length}
             portal
-            options={[{ value: '', label: 'No date' }, ...(row.publishingDate && !dates.includes(row.publishingDate) ? [{ value: row.publishingDate, label: `${row.publishingDate} (outside event dates)` }] : []), ...dates.map(date => ({ value: date, label: date }))]}
+            options={[{ value: '', label: 'No date' }, ...(row.publishingDate && !publishingDates.includes(row.publishingDate) ? [{ value: row.publishingDate, label: `${row.publishingDate} (outside publishing window)` }] : []), ...publishingDates.map(date => ({ value: date, label: date }))]}
             onChange={value => update(talent.id, rows.map((item, i) => i === index ? { ...item, publishingDate: value } : item))}
           /></div>
           <div className="talent-assignment-action" role="cell">{index === 0
